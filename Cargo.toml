@@ -1,0 +1,13 @@
+[package]
+name = "crdtlab"
+version = "0.1.0"
+edition = "2024"
+
+# Zero external dependencies by design: fully self-contained, reproducible builds,
+# deterministic RNG so every property-test scenario is replayable from its seed.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
