@@ -5,6 +5,8 @@
 //! See README.md for architecture, invariants, and measured results.
 
 pub mod clock;
+pub mod fixtures;
 pub mod crdt;
 pub mod id;
 pub mod rng;
+pub mod sim;

@@ -93,6 +93,23 @@ impl NodeBody {
             NodeBody::Counter(c) => c.meta_bytes(),
         }
     }
+
+    /// Live (reachable-through-bindings) children of a map/list node.
+    fn live_children(&self) -> Vec<NodeId> {
+        match self {
+            NodeBody::Map(m) => {
+                let mut live = Vec::new();
+                for ((k, n), _) in m.adds.iter() {
+                    if !m.live_dots(&(k.clone(), *n)).is_empty() {
+                        live.push(*n);
+                    }
+                }
+                live
+            }
+            NodeBody::List(l) => l.materialize().into_iter().map(|(d, _)| d).collect(),
+            _ => Vec::new(),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,6 +117,7 @@ pub enum ChildKind {
     Map,
     List,
     Counter,
+    Reg,
 }
 
 /// Self-contained operation (all dots baked at generation time so ops can be
@@ -189,6 +207,7 @@ impl Document {
             ChildKind::Map => NodeBody::Map(ORSet::new()),
             ChildKind::List => NodeBody::List(Rga::new()),
             ChildKind::Counter => NodeBody::Counter(PNCounter::new()),
+            ChildKind::Reg => NodeBody::Reg(MVReg::new()),
         }
     }
 
@@ -371,6 +390,25 @@ impl Document {
                 _ => 0,
             })
             .sum()
+    }
+
+    /// All node ids reachable from the root through live bindings
+    /// (used by generators to pick operation targets).
+    pub fn reachable_nodes(&self) -> Vec<NodeId> {
+        let mut out = vec![ROOT];
+        let mut i = 0;
+        while i < out.len() {
+            let id = out[i];
+            i += 1;
+            if let Some(body) = self.nodes.get(&id) {
+                for c in body.live_children() {
+                    if !out.contains(&c) {
+                        out.push(c);
+                    }
+                }
+            }
+        }
+        out
     }
 }
 
