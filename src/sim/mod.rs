@@ -1,7 +1,7 @@
 //! Simulated unreliable network + replicated replica runtime.
 
 use crate::clock::VClock;
-use crate::crdt::Replicated;
+use crate::crdt::{Merge, Replicated};
 use crate::id::{Actor, Dot, ReplicaId};
 use crate::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet};
